@@ -44,7 +44,7 @@ $membres = $stmt->fetchAll();
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Administration - SCSST 2026</title>
+    <title>Administration -  COSST 2026</title>
     <style>
         :root { --bg: #f4f6f9; --primary: #0b7a3b; --dark: #2c3e50; --border: #dee2e6; }
         body { font-family: system-ui, sans-serif; background: var(--bg); margin: 0; padding: 25px; color: #333; }
@@ -95,7 +95,7 @@ $membres = $stmt->fetchAll();
 </head>
 <body>
 
-    <h2>Gestion administrative & Comptabilité — SCSST 2026</h2>
+    <h2>Gestion administrative & Comptabilité — COSST 2026</h2>
 
     <div class="kpi-container">
         <div class="card total">
