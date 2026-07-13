@@ -170,3 +170,60 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </html>
     <?php
 }
+
+
+// traitement.php - Ajout des nouvelles fonctionnalités
+
+// Après l'enregistrement en base de données, ajouter :
+
+// 1. Enregistrer l'URL de paiement
+if (!empty($payment_url)) {
+    $stmt = $pdo->prepare("UPDATE inscriptions SET payment_url = ? WHERE reference_unique = ?");
+    $stmt->execute([$payment_url, $unique_order_id]);
+}
+
+// 2. Ajouter à la queue d'email de confirmation
+$emailManager = new EmailManager($pdo);
+
+// Récupérer les données du participant
+$stmt = $pdo->prepare("SELECT * FROM inscriptions WHERE reference_unique = ?");
+$stmt->execute([$unique_order_id]);
+$participant = $stmt->fetch();
+
+if ($participant) {
+    // Variables pour le template
+    $template_data = [
+        'nom' => $participant['nom'],
+        'prenom' => $participant['prenom'],
+        'email' => $participant['email'],
+        'telephone' => $participant['telephone'],
+        'entreprise' => $participant['institution'],
+        'fonction' => $participant['profession'],
+        'numero_inscription' => $participant['reference_unique'],
+        'date_evenement' => '15-17 Octobre 2026',
+        'heure_evenement' => '08:00',
+        'lieu' => 'Douala, Cameroun',
+        'montant' => number_format($participant['montant'], 0, ',', ' ') . ' XAF',
+        'reference_paiement' => $participant['reference_unique'],
+        'qr_code' => '',
+        'badge_url' => ''
+    ];
+    
+    // Récupérer le modèle de confirmation
+    $template = $emailManager->getTemplate('confirmation');
+    if ($template) {
+        $processed = $emailManager->processTemplate($template, $template_data);
+        $emailManager->addToQueue(
+            $participant['id'],
+            'confirmation',
+            $participant['email'],
+            $processed['subject'],
+            $processed['html'],
+            $processed['text']
+        );
+    }
+}
+
+// 3. Générer le QR Code
+$qrBadgeManager = new QRBadgeManager($pdo);
+$qrBadgeManager->generateQRCode($participant['id']);

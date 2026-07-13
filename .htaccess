@@ -1,0 +1,22 @@
+
+# Protection des dossiers sensibles
+<FilesMatch "\.(sql|log|ini|sh|bak)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protection des fichiers PHP sensibles
+<FilesMatch "(install|config|db)\.php$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Cache des images
+<FilesMatch "\.(jpg|jpeg|png|gif|ico)$">
+    Header set Cache-Control "max-age=2592000, public"
+</FilesMatch>
+
+# Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json
+</IfModule>
